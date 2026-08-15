@@ -1,0 +1,14 @@
+# Looker Developer: Qwik Start
+Projects 
+A model 
+Explores 
+A view 
+
+Projects 
+A Project is the top-level container for all your LookML code. 
+It's like a folder on your computer that contains all the files defining your data model. 
+In Looker, each project typically maps to a single Git repository for version control and often corresponds to a specific data source or business area.
+
+What it contains: All your model, view, and explore files.
+
+E-commerce Example: You might have a project named ecommerce_analytics that contains all the LookML files for your online store.
