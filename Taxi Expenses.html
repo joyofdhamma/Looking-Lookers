@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#111418">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Taxi Expenses</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f5b301'/%3E%3Cpath d='M8 19l2-6h12l2 6v4H8z' fill='%23111'/%3E%3Ccircle cx='11.5' cy='23' r='2' fill='%23f5b301'/%3E%3Ccircle cx='20.5' cy='23' r='2' fill='%23f5b301'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#16181c;--mut:#6b7280;--line:#e6e4dc;--acc:#f5b301;--accink:#3a2a00;--ok:#15803d;--bad:#c0392b;--bar:#e9e6d8}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1a1e24;--ink:#eef0f3;--mut:#98a1ad;--line:#2a3039;--acc:#f5b301;--accink:#201600;--ok:#4ade80;--bad:#f87171;--bar:#2a3039}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+#app{max-width:520px;margin:0 auto;min-height:100dvh;padding:0 14px calc(96px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:10px;height:56px;position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{font-size:17px;margin:0;font-weight:650;flex:1;letter-spacing:.2px}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;padding:0}
+.ib svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+#gear{display:none}.unlocked #gear{display:grid}
+#chip{font-size:12px;color:var(--mut);white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+#chip.ok{color:var(--ok)}#chip.bad{color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.lbl{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+.big{font-size:40px;font-weight:750;letter-spacing:-.5px;line-height:1.1}
+.big small{font-size:16px;font-weight:600;color:var(--mut);margin-left:4px;letter-spacing:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sub{color:var(--mut);font-size:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.grid3 div{background:var(--bg);border-radius:12px;padding:10px}
+.grid3 b{display:block;font-size:18px}.grid3 span{font-size:12px;color:var(--mut)}
+.bars{display:flex;align-items:flex-end;gap:4px;height:78px;margin-top:12px}
+.bars i{flex:1;background:var(--acc);border-radius:4px 4px 2px 2px;min-height:3px;position:relative}
+.bars i.z{background:var(--bar)}
+.bars i.t{outline:2px solid var(--ink);outline-offset:1px}
+.bl{display:flex;gap:4px;margin-top:4px}.bl span{flex:1;text-align:center;font-size:10px;color:var(--mut)}
+.quick{display:none;gap:8px;margin-top:14px}.unlocked .quick{display:flex}
+.btn{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;padding:0 14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.btn.bad{color:var(--bad)}
+.btn:active{transform:scale(.98)}
+details{margin-bottom:10px}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 4px;font-weight:650}
+summary::-webkit-details-marker{display:none}
+summary span:last-child{color:var(--mut);font-weight:600}
+.item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
+.item .d{width:64px;font-weight:600}.item .d small{display:block;color:var(--mut);font-weight:500;font-size:12px}
+.item .m{flex:1;min-width:0}.item .m small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .a{font-weight:700}
+.unlocked .item{cursor:pointer}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.list .item:first-child{border-top:0}
+#fab{display:none;position:fixed;right:max(16px,calc(50vw - 244px));bottom:calc(18px + env(safe-area-inset-bottom));height:56px;padding:0 22px;border-radius:28px;border:0;background:var(--acc);color:var(--accink);font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;z-index:6}
+.unlocked #fab{display:block}
+.tag{color:var(--ok);font-size:13px;margin-left:6px;font-weight:700}
+.due{font-size:44px}.due.zero{color:var(--ok)}
+.pitem .a{color:var(--ok)}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:20;align-items:flex-end;justify-content:center}
+.ov.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
+.sheet h2{margin:0 0 14px;font-size:18px}
+.fld{display:block;margin-bottom:12px}.fld span{display:block;font-size:12px;color:var(--mut);margin-bottom:4px;font-weight:600}
+.fld input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.step{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.step button{width:56px;height:56px;border-radius:16px;border:1px solid var(--line);background:var(--bg);font-size:28px;cursor:pointer}
+.step output{flex:1;text-align:center;font-size:34px;font-weight:750}
+.tot{text-align:center;color:var(--mut);margin:-4px 0 14px}
+.btns{display:flex;gap:8px;margin-top:6px}
+.note{font-size:12px;color:var(--mut);margin:4px 0 12px;line-height:1.45}
+/* pin */
+#pin .sheet{text-align:center}
+.dots{display:flex;justify-content:center;gap:14px;margin:10px 0 20px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--mut)}
+.dots i.f{background:var(--acc);border-color:var(--acc)}
+.dots.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}
+.pad button{height:62px;border-radius:18px;border:1px solid var(--line);background:var(--bg);font-size:26px;font-weight:600;cursor:pointer}
+.pad button:active{background:var(--acc);color:var(--accink)}
+#pinmsg{min-height:20px;color:var(--bad);font-size:14px;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#16181c;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:40;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="ib" id="lock" aria-label="Unlock to edit"><svg id="lockic" viewBox="0 0 24 24"></svg></button>
+    <h1>Taxi Expenses</h1>
+    <span id="chip"></span>
+    <button class="ib" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+  <main id="main"></main>
+</div>
+<button id="fab">+ Add ride</button>
+
+<div class="ov" id="pin"><div class="sheet">
+  <h2>Enter PIN</h2>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad"></div>
+  <div id="pinmsg"></div>
+</div></div>
+
+<div class="ov" id="edit"><div class="sheet">
+  <h2 id="edtitle">Add ride</h2>
+  <label class="fld"><span>Date</span><input type="date" id="edDate"></label>
+  <div class="step"><button id="edMinus">−</button><output id="edRides">2</output><button id="edPlus">+</button></div>
+  <div class="tot" id="edTot"></div>
+  <label class="fld"><span>Price per ride</span><input type="number" id="edRate" inputmode="decimal" step="0.5" min="0"></label>
+  <label class="fld"><span>Note (optional)</span><input type="text" id="edNote" maxlength="80" placeholder="e.g. airport, late night"></label>
+  <div class="btns"><button class="btn bad" id="edDel">Delete</button><button class="btn" id="edCancel">Cancel</button><button class="btn pri" id="edSave">Save</button></div>
+</div></div>
+
+<div class="ov" id="pay"><div class="sheet">
+  <h2 id="payTitle">Mark as paid</h2>
+  <label class="fld"><span>Date paid</span><input type="date" id="payDate"></label>
+  <label class="fld"><span>Amount paid</span><input type="number" id="payAmt" inputmode="decimal" step="0.5" min="0"></label>
+  <div class="tot" id="payInfo"></div>
+  <label class="fld"><span>Note (optional)</span><input type="text" id="payNote" maxlength="80" placeholder="e.g. cash to driver, bank transfer"></label>
+  <div class="btns"><button class="btn bad" id="payDel">Delete</button><button class="btn" id="payCancel">Cancel</button><button class="btn pri" id="paySave">Save</button></div>
+</div></div>
+
+<div class="ov" id="set"><div class="sheet">
+  <h2>Settings</h2>
+  <label class="fld"><span>GitHub repo (owner/name)</span><input id="sRepo" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+  <div class="row" style="gap:8px;align-items:flex-start">
+    <label class="fld" style="flex:2"><span>File path</span><input id="sPath" autocapitalize="none" spellcheck="false"></label>
+    <label class="fld" style="flex:1"><span>Branch</span><input id="sBranch" autocapitalize="none" spellcheck="false"></label>
+  </div>
+  <label class="fld"><span>GitHub token (needed to save)</span><input id="sToken" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+  <div class="note"><b>Where to get the token:</b> <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:inherit">open GitHub token page</a>, then: name it, set expiry, <b>Only select repositories</b> → pick this repo, <b>Permissions → Repository → Contents → Read and write</b>, Generate, copy the <b>github_pat_…</b> text. It stays on this phone only. Anyone can read a file in a public repo, so a private repo is better for expenses.</div>
+  <div class="row" style="gap:8px">
+    <label class="fld" style="flex:1"><span>Default price per ride</span><input id="sRate" type="number" inputmode="decimal" step="0.5"></label>
+    <label class="fld" style="flex:1"><span>Currency label</span><input id="sCur" maxlength="6"></label>
+  </div>
+  <div class="btns"><button class="btn" id="sSync">Sync now</button><button class="btn" id="sLock">Lock</button><button class="btn pri" id="sSave">Save</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const PIN_HASH = 7636378173423140;
+const h53 = (str, seed = 0) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); };
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+const DEF = { repo: 'joyofdhamma/html_nibbana', path: 'taxi_exp.md', branch: 'main', rate: 10, cur: 'SAR', token: '' };
+let cfg = { ...DEF, ...LS.get('tx_cfg', {}) };
+let st = Object.assign({ entries: {}, pays: {}, sha: null, head: '', dirty: {}, raw: '', last: 0 }, LS.get('tx_state', {}));
+let unlocked = false, syncing = false, status = { t: '', c: '' }, pinBuf = '', idleT = 0, hiddenAt = 0;
+const persist = () => { LS.set('tx_state', st); LS.set('tx_cfg', cfg); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const money = n => { n = Math.round(n * 100) / 100; return n.toLocaleString('en', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }); };
+const amt = e => e.r * e.rate;
+const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2600); }
+
+/* ---------- markdown <-> data ---------- */
+const DEFAULT_HEAD = '# Taxi expenses\n\nDaily taxi rides. Edited from the Taxi Expenses app.';
+const cellsOf = l => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|'));
+const payId = (p, k) => p.d + '|' + p.a + '|' + p.note + '|' + k;
+function parseMd(text) {
+  const lines = text.replace(/\r/g, '').split('\n'); const entries = {}, pays = {}, cnt = {};
+  let headEnd = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\s*\|\s*date\s*\|/i.test(lines[i])) continue;
+    const cols = cellsOf(lines[i]).map(c => c.toLowerCase());
+    const ix = re => cols.findIndex(c => re.test(c));
+    const isPay = ix(/^(paid|payment)$/) >= 0;
+    if (!isPay && headEnd < 0) headEnd = i;
+    const iR = ix(/^(rides?|trips?|count)$/), iP = ix(/^(rate|price|fare)$/), iA = ix(/^(amount|total|cost|paid|payment)$/), iN = ix(/^(notes?|remarks?)$/);
+    let j = i + 1;
+    for (; j < lines.length && /^\s*\|/.test(lines[j]); j++) {
+      const cells = cellsOf(lines[j]); if (!/^\d{4}-\d{2}-\d{2}$/.test(cells[0])) continue;
+      const num = k => k >= 0 && cells[k] !== undefined && cells[k] !== '' ? parseFloat(cells[k].replace(/[^\d.\-]/g, '')) : NaN;
+      if (isPay) { const a = num(iA); if (isNaN(a)) continue; const p = { d: cells[0], a, note: iN >= 0 ? (cells[iN] || '') : '' }; const b = payId(p, 0); const k = cnt[b] = (cnt[b] || 0) + 1; pays[payId(p, k - 1)] = p; continue; }
+      let r = num(iR), rate = num(iP), a = num(iA);
+      if (isNaN(rate)) rate = isNaN(a) || isNaN(r) || !r ? cfg.rate : a / r;
+      if (isNaN(r)) r = isNaN(a) ? 1 : (rate ? a / rate : 1);
+      entries[cells[0]] = { r, rate, note: iN >= 0 ? (cells[iN] || '') : '' };
+    }
+    i = j - 1;
+  }
+  return { entries, pays, head: headEnd >= 0 ? lines.slice(0, headEnd).join('\n').trim() : text.trim(), found: headEnd >= 0 };
+}
+function totals() {
+  let a = 0, r = 0; for (const d in st.entries) { a += amt(st.entries[d]); r += st.entries[d].r; }
+  let p = 0; for (const k in st.pays) p += st.pays[k].a;
+  return { a: Math.round(a * 100) / 100, r, p: Math.round(p * 100) / 100, due: Math.round((a - p) * 100) / 100 };
+}
+function toMd() {
+  const dates = Object.keys(st.entries).sort(); const head = (st.head || DEFAULT_HEAD).trim();
+  let out = head + '\n\n| Date | Rides | Rate | Amount | Note |\n|---|---:|---:|---:|---|\n';
+  const nt = x => String(x || '').replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+  for (const d of dates) { const e = st.entries[d]; out += `| ${d} | ${e.r} | ${e.rate} | ${Math.round(amt(e) * 100) / 100} | ${nt(e.note)} |\n`; }
+  out += '\n## Payments\n\n| Date | Paid | Note |\n|---|---:|---|\n';
+  for (const p of Object.values(st.pays).sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0)) out += `| ${p.d} | ${Math.round(p.a * 100) / 100} | ${nt(p.note)} |\n`;
+  const mm = {};
+  for (const d of dates) { const k = d.slice(0, 7), e = st.entries[d]; mm[k] = mm[k] || { r: 0, a: 0 }; mm[k].r += e.r; mm[k].a += amt(e); }
+  out += '\n## Monthly totals\n\n| Month | Rides | Amount |\n|---|---:|---:|\n';
+  for (const k of Object.keys(mm).sort()) out += `| ${k} | ${mm[k].r} | ${Math.round(mm[k].a * 100) / 100} |\n`;
+  const t = totals();
+  out += `\n**Rides total: ${t.a} ${cfg.cur} (${t.r} rides) · Paid: ${t.p} · Payable: ${t.due} ${cfg.cur}**\n`;
+  return out;
+}
+
+/* ---------- github ---------- */
+const b64e = s => { const b = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(t); };
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const apiUrl = () => `https://api.github.com/repos/${cfg.repo}/contents/${cfg.path.split('/').map(encodeURIComponent).join('/')}`;
+const hdrs = () => { const h = { 'Accept': 'application/vnd.github+json' }; if (cfg.token) h.Authorization = 'Bearer ' + cfg.token; return h; };
+async function fetchRemote() {
+  const r = await fetch(`${apiUrl()}?ref=${encodeURIComponent(cfg.branch)}&_=${Date.now()}`, { headers: hdrs(), cache: 'no-store' });
+  if (r.status === 404) return { sha: null, text: '' };
+  if (r.status === 401 || r.status === 403) { const e = new Error('auth'); e.auth = true; throw e; }
+  if (!r.ok) throw new Error('http ' + r.status);
+  const j = await r.json(); return { sha: j.sha, text: j.content ? b64d(j.content) : '' };
+}
+function mergeRemote(rem) {
+  const p = parseMd(rem.text); const out = { ...p.entries }, po = { ...p.pays };
+  for (const d of Object.keys(st.dirty)) {
+    if (d.startsWith('p:')) { const id = d.slice(2); if (st.pays[id]) po[id] = st.pays[id]; else delete po[id]; }
+    else if (st.entries[d]) out[d] = st.entries[d]; else delete out[d];
+  }
+  st.entries = out; st.pays = po; st.sha = rem.sha;
+  st.head = p.found ? p.head : (rem.text.trim() ? rem.text.trim() : '');
+  st.raw = rem.text;
+}
+async function putRemote() {
+  const body = { message: 'Taxi expenses update ' + ymd(new Date()), content: b64e(toMd()), branch: cfg.branch }; if (st.sha) body.sha = st.sha;
+  const r = await fetch(apiUrl(), { method: 'PUT', headers: { ...hdrs(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.status === 409 || r.status === 422) return false;
+  if (r.status === 401 || r.status === 403 || r.status === 404) { const e = new Error('auth'); e.auth = true; e.code = r.status; throw e; }
+  if (!r.ok) throw new Error('http ' + r.status);
+  const j = await r.json(); st.sha = j.content && j.content.sha; return true;
+}
+async function sync(quiet) {
+  if (syncing) return; syncing = true; setStatus('Syncing…', ''); render();
+  try {
+    for (let i = 0; i < 3; i++) {
+      const rem = await fetchRemote(); mergeRemote(rem);
+      if (!Object.keys(st.dirty).length) break;
+      if (!cfg.token) { setStatus('Saved on phone. Add token in ⚙ to sync', 'bad'); syncing = false; persist(); render(); return; }
+      setStatus('Saving…', ''); render();
+      if (await putRemote()) { st.dirty = {}; st.pays = parseMd(toMd()).pays; break; }
+    }
+    st.last = Date.now(); setStatus('Synced ' + pad2(new Date().getHours()) + ':' + pad2(new Date().getMinutes()), 'ok');
+  } catch (e) {
+    if (e.auth) setStatus(cfg.token ? 'GitHub refused the token or repo' : 'Private repo: add token in ⚙', 'bad');
+    else setStatus(Object.keys(st.dirty).length ? 'Offline. Saved on phone' : 'Offline. Showing saved copy', 'bad');
+  }
+  syncing = false; persist(); render();
+}
+function setStatus(t, c) { status = { t, c }; const el = $('#chip'); el.textContent = t; el.className = c; }
+
+/* ---------- render ---------- */
+const mkey = d => d.slice(0, 7);
+function render() {
+  document.body.classList.toggle('unlocked', unlocked);
+  $('#lock').classList.toggle('on', unlocked); $('#lock').setAttribute('aria-label', unlocked ? 'Lock' : 'Unlock to edit');
+  $('#lockic').innerHTML = unlocked ? '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>' : '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+  $('#chip').textContent = status.t; $('#chip').className = status.c;
+  const now = new Date(), today = ymd(now), dates = Object.keys(st.entries).sort().reverse();
+  const te = st.entries[today], mk = today.slice(0, 7);
+  let mR = 0, mA = 0, mD = 0, pA = 0, allA = 0, allR = 0;
+  const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1), pk = ymd(prev).slice(0, 7);
+  for (const d of dates) { const e = st.entries[d]; allA += amt(e); allR += e.r; if (mkey(d) === mk) { mR += e.r; mA += amt(e); mD++; } else if (mkey(d) === pk) pA += amt(e); }
+  const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), el = now.getDate();
+  const est = el >= 3 && mA ? mA / el * dim : 0;
+  const T = totals(); const payArr = Object.keys(st.pays).map(id => ({ id, ...st.pays[id] })).sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0); payIds = payArr.map(x => x.id);
+  const paidMap = {}; { let left = T.p; for (const d of Object.keys(st.entries).sort()) { const a = amt(st.entries[d]); if (left >= a - 1e-9) { paidMap[d] = 2; left -= a; } else if (left > 0) { paidMap[d] = 1; left = 0; } else paidMap[d] = 0; } }
+  let h = '';
+  h += `<div class="card"><div class="lbl">Payable</div>
+    <div class="row" style="margin-top:6px"><div class="big due ${T.due <= 0 && T.a > 0 ? 'zero' : ''}">${T.due < 0 ? '+' : ''}${money(Math.abs(T.due))}<small>${esc(cfg.cur)}</small></div><div class="sub" style="text-align:right">${T.due === 0 && T.a > 0 ? 'All paid ✓' : T.due < 0 ? 'Paid in advance' : 'to pay'}</div></div>
+    <div class="sub" style="margin-top:8px">Rides ${money(T.a)} − paid ${money(T.p)}${payArr.length ? ' · last paid ' + payArr[0].d : ''}</div>
+    <div class="quick"><button class="btn pri" data-pay="new">${T.due > 0 ? 'Mark as paid' : 'Add payment'}</button></div></div>`;
+  h += `<div class="card"><div class="lbl">Today · ${DOW[now.getDay()]} ${now.getDate()} ${MON[now.getMonth()].slice(0, 3)}</div>
+    <div class="row" style="margin-top:6px"><div class="big">${te ? money(amt(te)) : '0'}<small>${esc(cfg.cur)}</small></div><div class="sub" style="text-align:right">${te ? te.r + (te.r === 1 ? ' ride' : ' rides') + '<br>@ ' + money(te.rate) : 'no rides yet'}</div></div>
+    <div class="quick"><button class="btn" data-q="-1">− 1 ride</button><button class="btn pri" data-q="1">+ 1 ride</button><button class="btn pri" data-q="2">+ 2 rides</button></div></div>`;
+  const diff = pA ? Math.round((mA - pA) / pA * 100) : null;
+  h += `<div class="card"><div class="row"><div class="lbl">${MON[now.getMonth()]} ${now.getFullYear()}</div><div class="sub">${diff === null ? '' : 'Last month ' + money(pA)}</div></div>
+    <div class="big" style="margin-top:6px">${money(mA)}<small>${esc(cfg.cur)}</small></div>
+    <div class="grid3"><div><b>${mR}</b><span>rides</span></div><div><b>${mD}</b><span>days used</span></div><div><b>${mD ? money(mA / mD) : 0}</b><span>per day</span></div></div>
+    ${est ? `<div class="sub" style="margin-top:12px">On track for about <b style="color:var(--ink)">${money(est)} ${esc(cfg.cur)}</b> by month end${diff === null ? '' : ' (' + (est >= pA ? '▲' : '▼') + ' ' + Math.abs(Math.round((est - pA) / pA * 100)) + '% vs last month)'}.</div>` : ''}</div>`;
+  const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); const k = ymd(d); days.push({ k, d, a: st.entries[k] ? amt(st.entries[k]) : 0 }); }
+  const mx = Math.max(1, ...days.map(x => x.a));
+  h += `<div class="card"><div class="lbl">Last 14 days</div><div class="bars">${days.map(x => `<i class="${x.a ? '' : 'z'} ${x.k === today ? 't' : ''}" style="height:${x.a ? Math.max(8, x.a / mx * 100) : 4}%" title="${x.k}: ${money(x.a)}"></i>`).join('')}</div><div class="bl">${days.map(x => `<span>${x.d.getDate()}</span>`).join('')}</div></div>`;
+  if (payArr.length) h += `<details open><summary><span>Payments</span><span>${payArr.length} · ${money(T.p)} ${esc(cfg.cur)}</span></summary><div class="list">${payArr.map((x, i) => { const dt = parseD(x.d); return `<div class="item pitem" data-pi="${i}"><div class="d">${DOW[dt.getDay()]} ${dt.getDate()}<small>${MON[dt.getMonth()].slice(0, 3)} ${dt.getFullYear()}</small></div><div class="m">Paid${x.note ? `<small>${esc(x.note)}</small>` : ''}</div><div class="a">−${money(x.a)}</div></div>`; }).join('')}</div></details>`;
+  if (!dates.length) h += `<div class="empty">${syncing ? 'Loading…' : 'No rides recorded yet.'}</div>`;
+  const groups = {}; for (const d of dates) (groups[mkey(d)] = groups[mkey(d)] || []).push(d);
+  for (const k of Object.keys(groups)) {
+    const ds = groups[k], tot = ds.reduce((s, d) => s + amt(st.entries[d]), 0), rr = ds.reduce((s, d) => s + st.entries[d].r, 0); const [y, m] = k.split('-');
+    h += `<details ${k === mk ? 'open' : ''}><summary><span>${MON[+m - 1]} ${y}</span><span>${rr} rides · ${money(tot)} ${esc(cfg.cur)}</span></summary><div class="list">${ds.map(d => { const e = st.entries[d], dt = parseD(d); return `<div class="item" data-d="${d}"><div class="d">${DOW[dt.getDay()]} ${dt.getDate()}<small>${MON[dt.getMonth()].slice(0, 3)}</small></div><div class="m">${e.r} ${e.r === 1 ? 'ride' : 'rides'} × ${money(e.rate)}${e.note ? `<small>${esc(e.note)}</small>` : ''}</div><div class="a">${money(amt(e))}${paidMap[d] === 2 ? '<span class="tag">✓</span>' : paidMap[d] === 1 ? '<span class="tag" style="color:var(--mut)">part</span>' : ''}</div></div>`; }).join('')}</div></details>`;
+  }
+  if (dates.length) h += `<div class="sub" style="text-align:center;margin-top:8px">All time: ${allR} rides · ${money(allA)} ${esc(cfg.cur)}</div>`;
+  $('#main').innerHTML = h;
+}
+
+/* ---------- entries ---------- */
+function setEntry(d, e) { if (e && e.r > 0) st.entries[d] = e; else delete st.entries[d]; st.dirty[d] = 1; persist(); render(); sync(); }
+function quick(n) {
+  const d = ymd(new Date()), e = st.entries[d];
+  setEntry(d, e ? { ...e, r: Math.max(0, e.r + n) } : (n > 0 ? { r: n, rate: +cfg.rate || 10, note: '' } : null));
+  if (navigator.vibrate) navigator.vibrate(15);
+}
+let ed = { r: 2 }, payIds = [], payEdit = null;
+function openEdit(d) {
+  const day = d || ymd(new Date()); $('#edDate').value = day; loadEd(day); $('#edtitle').textContent = st.entries[day] ? 'Edit rides' : 'Add rides'; openOv('#edit');
+}
+function loadEd(day) {
+  const e = st.entries[day]; ed.r = e ? e.r : 2; $('#edRate').value = e ? e.rate : cfg.rate; $('#edNote').value = e ? e.note || '' : ''; $('#edDel').style.display = e ? '' : 'none'; edTot();
+}
+function edTot() { $('#edRides').textContent = ed.r; const r = parseFloat($('#edRate').value) || 0; $('#edTot').textContent = ed.r + ' × ' + money(r) + ' = ' + money(ed.r * r) + ' ' + cfg.cur; }
+
+function openPay(id) {
+  const T = totals(), p = id ? st.pays[id] : null; payEdit = id || null;
+  $('#payTitle').textContent = p ? 'Edit payment' : (T.due > 0 ? 'Mark as paid' : 'Add payment');
+  $('#payDate').value = p ? p.d : ymd(new Date()); $('#payAmt').value = p ? p.a : (T.due > 0 ? T.due : ''); $('#payNote').value = p ? p.note : '';
+  $('#payDel').style.display = p ? '' : 'none'; payInfo(); openOv('#pay');
+}
+function payInfo() {
+  const T = totals(), cur = payEdit && st.pays[payEdit] ? st.pays[payEdit].a : 0, a = parseFloat($('#payAmt').value) || 0, left = Math.round((T.due + cur - a) * 100) / 100;
+  $('#payInfo').textContent = 'Payable now ' + money(T.due + cur) + ' → after this ' + (left < 0 ? 'credit ' + money(-left) : money(left)) + ' ' + cfg.cur;
+}
+function setPay(oldId, p) {
+  if (oldId) { delete st.pays[oldId]; st.dirty['p:' + oldId] = 1; }
+  if (p && p.a > 0) { const id = p.d + '|' + p.a + '|' + p.note + '|n' + Date.now(); st.pays[id] = p; st.dirty['p:' + id] = 1; }
+  persist(); render(); sync();
+}
+/* ---------- overlays / pin ---------- */
+let openStack = [], skipPop = 0;
+function openOv(sel) { $(sel).classList.add('show'); openStack.push(sel); history.pushState({ ov: sel }, ''); }
+function closeOv(sel, fromPop) { $(sel).classList.remove('show'); openStack = openStack.filter(s => s !== sel); if (!fromPop && history.state && history.state.ov === sel) { skipPop++; history.back(); } }
+window.addEventListener('popstate', () => { if (skipPop > 0) { skipPop--; return; } const s = openStack.pop(); if (s) $(s).classList.remove('show'); });
+function drawDots(shake) { const ds = $('#dots'); [...ds.children].forEach((e, i) => e.classList.toggle('f', i < pinBuf.length)); if (shake) { ds.classList.remove('shake'); void ds.offsetWidth; ds.classList.add('shake'); } }
+function openPin() {
+  const until = LS.get('tx_until', 0);
+  pinBuf = ''; drawDots(); $('#pinmsg').textContent = until > Date.now() ? 'Too many tries. Wait ' + Math.ceil((until - Date.now()) / 1000) + 's' : '';
+  openOv('#pin');
+}
+function pinKey(k) {
+  if (LS.get('tx_until', 0) > Date.now()) { $('#pinmsg').textContent = 'Too many tries. Wait ' + Math.ceil((LS.get('tx_until', 0) - Date.now()) / 1000) + 's'; return; }
+  if (k === 'x') pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 4) pinBuf += k;
+  drawDots(); $('#pinmsg').textContent = '';
+  if (pinBuf.length === 4) {
+    if (h53('taxi|' + pinBuf) === PIN_HASH) { LS.set('tx_fails', 0); unlockNow(); }
+    else { const f = LS.get('tx_fails', 0) + 1; LS.set('tx_fails', f); if (f >= 5) { LS.set('tx_until', Date.now() + 30000); LS.set('tx_fails', 0); $('#pinmsg').textContent = 'Too many tries. Locked for 30 seconds'; } else $('#pinmsg').textContent = 'Wrong PIN'; if (navigator.vibrate) navigator.vibrate(120); setTimeout(() => { pinBuf = ''; drawDots(true); }, 120); }
+  }
+}
+function unlockNow() { unlocked = true; closeOv('#pin'); render(); resetIdle(); toast('Unlocked. Syncing…'); sync(); }
+function lockNow() { unlocked = false; ['#edit', '#set', '#pin', '#pay'].forEach(s => $(s).classList.remove('show')); openStack = []; clearTimeout(idleT); render(); }
+function resetIdle() { clearTimeout(idleT); if (unlocked) idleT = setTimeout(() => { lockNow(); toast('Locked'); }, 120000); }
+
+/* ---------- wiring ---------- */
+$('#pad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, 'x'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}">${k === 'x' ? '⌫' : k}</button>`).join('');
+$('#pad').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pinKey(b.dataset.k); });
+document.addEventListener('keydown', e => { if ($('#pin').classList.contains('show')) { if (/^\d$/.test(e.key)) pinKey(e.key); else if (e.key === 'Backspace') pinKey('x'); } });
+$('#pin').addEventListener('click', e => { if (e.target.id === 'pin') closeOv('#pin'); });
+$('#lock').onclick = () => { if (unlocked) { lockNow(); toast('Locked'); } else openPin(); };
+$('#gear').onclick = () => { $('#sRepo').value = cfg.repo; $('#sPath').value = cfg.path; $('#sBranch').value = cfg.branch; $('#sToken').value = cfg.token; $('#sRate').value = cfg.rate; $('#sCur').value = cfg.cur; openOv('#set'); };
+$('#sSave').onclick = () => {
+  const repo = $('#sRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { toast('Repo should look like owner/name'); return; }
+  cfg = { repo, path: $('#sPath').value.trim() || 'taxi_exp.md', branch: $('#sBranch').value.trim() || 'main', token: $('#sToken').value.trim(), rate: parseFloat($('#sRate').value) || 10, cur: $('#sCur').value.trim() || 'SAR' };
+  persist(); closeOv('#set'); render(); sync();
+};
+$('#sSync').onclick = () => { closeOv('#set'); sync(); };
+$('#sLock').onclick = () => { lockNow(); toast('Locked'); };
+$('#fab').onclick = () => openEdit();
+$('#main').addEventListener('click', e => {
+  const q = e.target.closest('[data-q]'); if (q) { quick(+q.dataset.q); return; }
+  const pb = e.target.closest('[data-pay]'); if (pb) { openPay(null); return; }
+  const pi = e.target.closest('[data-pi]'); if (pi && unlocked) { openPay(payIds[+pi.dataset.pi]); return; }
+  const it = e.target.closest('.item'); if (it && unlocked) openEdit(it.dataset.d);
+});
+$('#edDate').onchange = e => { if (e.target.value) { loadEd(e.target.value); $('#edtitle').textContent = st.entries[e.target.value] ? 'Edit rides' : 'Add rides'; } };
+$('#edMinus').onclick = () => { ed.r = Math.max(0, ed.r - 1); edTot(); };
+$('#edPlus').onclick = () => { ed.r = Math.min(50, ed.r + 1); edTot(); };
+$('#edRate').oninput = edTot;
+$('#payAmt').oninput = payInfo; $('#payCancel').onclick = () => closeOv('#pay');
+$('#paySave').onclick = () => { const d = $('#payDate').value, a = parseFloat($('#payAmt').value); if (!d) { toast('Pick the payment date'); return; } if (!(a > 0)) { toast('Enter the amount paid'); return; } const id = payEdit; closeOv('#pay'); setPay(id, { d, a, note: $('#payNote').value.trim() }); toast('Payment saved'); };
+$('#payDel').onclick = () => { const id = payEdit; closeOv('#pay'); setPay(id, null); toast('Payment deleted'); };
+$('#edCancel').onclick = () => closeOv('#edit');
+$('#edSave').onclick = () => { const d = $('#edDate').value; if (!d) { toast('Pick a date'); return; } const rate = parseFloat($('#edRate').value); if (isNaN(rate) || rate < 0) { toast('Enter the price per ride'); return; } closeOv('#edit'); setEntry(d, ed.r > 0 ? { r: ed.r, rate, note: $('#edNote').value.trim() } : null); };
+$('#edDel').onclick = () => { const d = $('#edDate').value; closeOv('#edit'); setEntry(d, null); toast('Deleted ' + d); };
+['#edit', '#set', '#pay'].forEach(s => $(s).addEventListener('click', e => { if (e.target.id === s.slice(1)) closeOv(s); }));
+['pointerdown', 'keydown', 'scroll'].forEach(ev => document.addEventListener(ev, resetIdle, { passive: true, capture: true }));
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else { if (unlocked && Date.now() - hiddenAt > 30000) { lockNow(); toast('Locked'); } if (Date.now() - st.last > 60000) sync(); }
+});
+window.addEventListener('online', () => sync());
+render(); setStatus(Object.keys(st.dirty).length ? 'Unsaved changes on phone' : '', ''); render(); sync();
+})();
+</script>
+</body>
+</html>
